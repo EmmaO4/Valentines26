@@ -1,0 +1,28 @@
+body {
+    font-family: Arial, sans-serif;
+    align-content: 
+    padding: 10px;
+    background-color:blanchedalmond
+}
+
+h1 {
+    color:crimson
+}
+
+button {
+    padding: 20px 40px;        
+    font-size: 18px;
+    border-radius: 30px;             
+    cursor: pointer;
+    margin: 100px;
+}
+
+
+
+#btn-yes {
+    color:darkred
+}
+
+#btn-no {
+    color:lightpink
+}

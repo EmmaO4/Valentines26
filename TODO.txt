@@ -1,0 +1,7 @@
+Implementations
+    make buttons identical sizes
+    custom font scheme
+    Yes btn hover animates flames n hearts over it 
+    No btn hover animates clound, thunder n lightning
+
+    At the way end, implement unique log in feature for her (backend implementation)
