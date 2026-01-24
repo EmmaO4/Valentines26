@@ -1,3 +1,12 @@
 1.14.26
     began work on page design Implementations
     She came home early, ending implement early
+
+1.20.26
+    script.js:
+        handleNoClick()
+            animated buttons on-click 
+        createExplosion()
+            evoke emojis when clicking yes
+        animate()
+            emoji physics

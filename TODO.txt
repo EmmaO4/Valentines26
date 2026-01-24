@@ -4,4 +4,6 @@ Implementations
     Yes btn hover animates flames n hearts over it 
     No btn hover animates clound, thunder n lightning
 
+    make incentive for her to fill the screen with emojis so she clicks yes 5+ times
+
     At the way end, implement unique log in feature for her (backend implementation)

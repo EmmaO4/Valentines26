@@ -1,12 +1,14 @@
 body {
     font-family: Arial, sans-serif;
-    align-content: 
     padding: 10px;
-    background-color:blanchedalmond
+    background-color: blanchedalmond;
+    text-align: center;
 }
 
 h1 {
-    color:crimson
+    color: crimson;
+    text-align: center;
+    margin-bottom: 60px;
 }
 
 button {
@@ -20,9 +22,29 @@ button {
 
 
 #btn-yes {
-    color:darkred
+    color: darkred;
 }
 
 #btn-no {
-    color:lightpink
+    color:deeppink;
+}
+
+.particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 2rem;
+}
+
+@keyframes fadeInOut {
+    0%, 100% {
+        opacity: 0;
+    }
+    10%, 90% {
+        opacity: 1;
+    }
+}
+
+#slideshow-overlay {
+    background: black;
 }
