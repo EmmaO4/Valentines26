@@ -1,9 +1,14 @@
 Implementations
-    make buttons identical sizes
     custom font scheme
-    Yes btn hover animates flames n hearts over it 
     No btn hover animates clound, thunder n lightning
-
+    integrate fun animations
     make incentive for her to fill the screen with emojis so she clicks yes 5+ times
+    At the way end, implement unique log in feature for her (backend implementation) with fun animations
 
-    At the way end, implement unique log in feature for her (backend implementation)
+Working
+     Yes btn hover animates flames n hearts over it 
+Done
+    make buttons identical sizes
+    Additional functionality for interactiveness
+        slideshow
+        click events

@@ -9,4 +9,11 @@
         createExplosion()
             evoke emojis when clicking yes
         animate()
-            emoji physics
+            particle physics for emojis 
+1.25.26
+    script.js:
+        startSlideshow()
+            added slide show feature when yes-btn activated 5x
+        createSlideshowContainer()
+            pull images from images folder 
+                placeholder images pushed to repo for security reasons

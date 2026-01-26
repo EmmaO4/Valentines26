@@ -1,4 +1,4 @@
-const messages = ["No", "Are you sure?", "Really sure?", "Nope.", "Nuh uh", "Nah Try Again"];
+const messages = ["No", "You sure?", "fr sure?", "Nope.", "Nuh uh", "Nah Try Again"];
 let messageIndex = 0;
 let particles = [];
 let animationActive = false;
@@ -60,6 +60,15 @@ function animate() {
     const bottomThreshold = window.innerHeight - 30;
     const restVelocity = 0.05;
     
+    // Get image boundaries if slideshow is active
+    let imageBounds = null;
+    if (slideshowActive) {
+        const slideshowImg = document.getElementById('slideshow-img');
+        if (slideshowImg) {
+            imageBounds = slideshowImg.getBoundingClientRect();
+        }
+    }
+    
     // Particle-to-particle collisions
     for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
@@ -95,31 +104,97 @@ function animate() {
     
     particles = particles.filter(p => {
         if (!p.resting) {
-            p.vy += gravity;
+            // Apply gravity if slideshow not active
+            if (!imageBounds) {
+                p.vy += gravity;
+            }
+            
             p.vx *= friction;
             p.vy *= friction;
+            
+            // Apply gravitational attraction to image center when slideshow is active
+            if (imageBounds) {
+                const imageCenterX = (imageBounds.left + imageBounds.right) / 2;
+                const imageCenterY = (imageBounds.top + imageBounds.bottom) / 2;
+                
+                const dx = imageCenterX - p.x;
+                const dy = imageCenterY - p.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 0) {
+                    const attractionStrength = 0.15;
+                    const angle = Math.atan2(dy, dx);
+                    p.vx += Math.cos(angle) * attractionStrength;
+                    p.vy += Math.sin(angle) * attractionStrength;
+                }
+            }
             
             p.x += p.vx;
             p.y += p.vy;
             
-            // Wall collisions
-            if (p.x < 0) {
-                p.x = 0;
-                p.vx = Math.abs(p.vx) * wallBounce;
-            } else if (p.x > window.innerWidth) {
-                p.x = window.innerWidth;
-                p.vx = -Math.abs(p.vx) * wallBounce;
-            }
-            
-            // Floor collision - rest when velocity is very low
-            if (p.y >= bottomThreshold) {
-                p.y = bottomThreshold;
-                if (Math.abs(p.vy) < restVelocity) {
-                    p.vy = 0;
-                    p.vx = 0;
-                    p.resting = true;
-                } else {
-                    p.vy = -Math.abs(p.vy) * 0.2;
+            // Image collisions when slideshow is active
+            if (imageBounds) {
+                // Check if particle is inside or touching the image
+                const particleLeft = p.x - particleRadius;
+                const particleRight = p.x + particleRadius;
+                const particleTop = p.y - particleRadius;
+                const particleBottom = p.y + particleRadius;
+                
+                // Check if particle is inside the image bounds
+                const isInsideImage = 
+                    particleRight > imageBounds.left &&
+                    particleLeft < imageBounds.right &&
+                    particleBottom > imageBounds.top &&
+                    particleTop < imageBounds.bottom;
+                
+                if (isInsideImage) {
+                    // Calculate distances to each edge
+                    const distToLeft = p.x - imageBounds.left;
+                    const distToRight = imageBounds.right - p.x;
+                    const distToTop = p.y - imageBounds.top;
+                    const distToBottom = imageBounds.bottom - p.y;
+                    
+                    // Find the closest edge and push particle out
+                    const minDist = Math.min(distToLeft, distToRight, distToTop, distToBottom);
+                    
+                    if (minDist === distToLeft) {
+                        // Push out from left
+                        p.x = imageBounds.left - particleRadius;
+                        p.vx = -Math.abs(p.vx) * wallBounce;
+                    } else if (minDist === distToRight) {
+                        // Push out from right
+                        p.x = imageBounds.right + particleRadius;
+                        p.vx = Math.abs(p.vx) * wallBounce;
+                    } else if (minDist === distToTop) {
+                        // Push out from top
+                        p.y = imageBounds.top - particleRadius;
+                        p.vy = -Math.abs(p.vy) * wallBounce;
+                    } else {
+                        // Push out from bottom
+                        p.y = imageBounds.bottom + particleRadius;
+                        p.vy = Math.abs(p.vy) * wallBounce;
+                    }
+                }
+            } else {
+                // Wall collisions (when slideshow not active)
+                if (p.x < 0) {
+                    p.x = 0;
+                    p.vx = Math.abs(p.vx) * wallBounce;
+                } else if (p.x > window.innerWidth) {
+                    p.x = window.innerWidth;
+                    p.vx = -Math.abs(p.vx) * wallBounce;
+                }
+                
+                // Floor collision - rest when velocity is very low
+                if (p.y >= bottomThreshold) {
+                    p.y = bottomThreshold;
+                    if (Math.abs(p.vy) < restVelocity) {
+                        p.vy = 0;
+                        p.vx = 0;
+                        p.resting = true;
+                    } else {
+                        p.vy = -Math.abs(p.vy) * 0.2;
+                    }
                 }
             }
         }
