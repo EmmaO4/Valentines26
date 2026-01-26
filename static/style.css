@@ -1,8 +1,38 @@
 body {
     font-family: Arial, sans-serif;
-    padding: 10px;
+    padding: 0;
+    margin: 0;
     background-color: blanchedalmond;
     text-align: center;
+    position: relative;
+    min-height: 100vh;
+}
+
+#background-loves {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(8, 2fr);
+    grid-template-rows: repeat(auto-fit, minmax(150px, 1fr));
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.background-love-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: rgba(234, 128, 176, 0.15);
+    font-weight: bold;
+    letter-spacing: 6px;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    padding: 90x;
 }
 
 h1 {
@@ -17,6 +47,85 @@ button {
     border-radius: 30px;             
     cursor: pointer;
     margin: 100px;
+}
+
+#basket-container {
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+}
+
+#basket {
+    width: 800px;
+    height: 150px;
+    border: 3px solid #D4A574;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(135deg, #E8B88E 0%, #D4A574 100%);
+    position: relative;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+#basket::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 820px;
+    height: 20px;
+    border: 3px solid #D4A574;
+    border-bottom: none;
+    border-radius: 15px 15px 0 0;
+    background: linear-gradient(135deg, #E8B88E 0%, #D4A574 100%);
+}
+
+#basket-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    height: 20px;
+    background: linear-gradient(90deg, #ffeb3b, #ff9800, #ff5722);
+    transition: width 0.3s ease;
+    border-radius: 0 0 0 20px;
+}
+
+#basket-emojis {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+}
+
+.basket-emoji {
+    font-size: 2rem;
+    animation: emojiDrop 0.6s ease-in;
+}
+
+@keyframes emojiDrop {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 
@@ -43,6 +152,26 @@ button {
     10%, 90% {
         opacity: 1;
     }
+}
+
+@keyframes horizontal {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(100px);
+    }
+}
+
+#ui {
+    position: relative;
+    width: 100%;
+    height: 100px;
+    margin: 50px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
 }
 
 #slideshow-overlay {

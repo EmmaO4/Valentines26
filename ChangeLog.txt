@@ -17,3 +17,8 @@
         createSlideshowContainer()
             pull images from images folder 
                 placeholder images pushed to repo for security reasons
+
+1.26.25
+    added 
+        background
+        interactive incentive to click yes-btn

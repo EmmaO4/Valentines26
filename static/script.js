@@ -1,18 +1,63 @@
-const messages = ["No", "You sure?", "fr sure?", "Nope.", "Nuh uh", "Nah Try Again"];
+const messages = ["No", "You sure?", "fr sure?", "Nope", "Nuh uh", "Nah Try Again"];
 let messageIndex = 0;
 let particles = [];
 let animationActive = false;
 let yesClickCount = 0;
 let slideshowActive = false;
+let noClickCount = 0;
+
+// Generate background "I Love You" pattern in pyramid style
+function generateBackgroundLoves() {
+    const container = document.getElementById('background-loves');
+    const maxCols = 7;
+    const rows = 10;
+    
+    for (let row = 0; row < rows; row++) {
+        // Create pyramid: start wide, get narrower
+        const colsInRow = maxCols - Math.floor(row / 2);
+        const offset = (maxCols - colsInRow) / 2;
+        
+        for (let col = 0; col < colsInRow; col++) {
+            const div = document.createElement('div');
+            div.className = 'background-love-text';
+            div.textContent = 'I Love You';
+            
+            // Offset each row to center it
+            div.style.marginLeft = (offset * 100 / maxCols) + '%';
+            
+            // Additional stagger for visual interest
+            if (row % 2 === 1) {
+                div.style.transform = 'translateX(10px)';
+            }
+            
+            container.appendChild(div);
+        }
+    }
+}
+
+// Initialize background
+window.addEventListener('DOMContentLoaded', generateBackgroundLoves);
 
 document.getElementById("btn-yes").addEventListener("click", () => {
     yesClickCount++;
     createExplosion();
+    addEmojiToBasket();
     
     if (yesClickCount >= 5) {
         setTimeout(startSlideshow, 1500);
     }
 });
+
+function addEmojiToBasket() {
+    const basketEmojis = document.getElementById('basket-emojis');
+    const emojis = ['🎆', '🎇', '🌸', '🌺', '🌼', '🌻', '💐', '💕', '❤️', '✨'];
+    const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+    
+    const emojiEl = document.createElement('div');
+    emojiEl.className = 'basket-emoji';
+    emojiEl.textContent = randomEmoji;
+    basketEmojis.appendChild(emojiEl);
+}
 
 function createExplosion() {
     const emojis = ['🎆', '🎇', '🌸', '🌺', '🌼', '🌻', '💐', '💕', '❤️', '✨'];
@@ -59,6 +104,13 @@ function animate() {
     const particleRadius = 15;
     const bottomThreshold = window.innerHeight - 30;
     const restVelocity = 0.05;
+    
+    // Get basket bounds for collision detection
+    const basketEl = document.getElementById('basket');
+    let basketBounds = null;
+    if (basketEl) {
+        basketBounds = basketEl.getBoundingClientRect();
+    }
     
     // Get image boundaries if slideshow is active
     let imageBounds = null;
@@ -131,6 +183,27 @@ function animate() {
             
             p.x += p.vx;
             p.y += p.vy;
+            
+            // Basket collision detection
+            if (basketBounds) {
+                const particleLeft = p.x - particleRadius;
+                const particleRight = p.x + particleRadius;
+                const particleTop = p.y - particleRadius;
+                const particleBottom = p.y + particleRadius;
+                
+                const isInBasket = 
+                    particleRight > basketBounds.left &&
+                    particleLeft < basketBounds.right &&
+                    particleBottom > basketBounds.top &&
+                    particleTop < basketBounds.bottom;
+                
+                if (isInBasket) {
+                    // Particle collected in basket
+                    p.element.remove();
+                    addEmojiToBasket();
+                    return false; // Remove from particles array
+                }
+            }
             
             // Image collisions when slideshow is active
             if (imageBounds) {
@@ -220,6 +293,29 @@ function handleNoClick() {
     messageIndex = (messageIndex + 1) % messages.length;
     const currentSize = parseFloat(window.getComputedStyle(yesButton).fontSize);
     yesButton.style.fontSize = `${currentSize * 1.2}px`;
+    
+    // Make button jitter with increasing intensity
+    noClickCount++;
+    applyJitter(yesButton, noClickCount);
+}
+
+function applyJitter(button, intensity) {
+    // Intensity ranges from 1 to 10, controlling jitter amount
+    const jitterAmount = Math.min(intensity * 3, 30); // Max jitter of 30px
+    
+    // Create a quick jitter animation
+    for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+            const randomX = (Math.random() - 0.5) * jitterAmount;
+            const randomY = (Math.random() - 0.5) * jitterAmount;
+            button.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }, i * 50);
+    }
+    
+    // Return to normal position
+    setTimeout(() => {
+        button.style.transform = 'translate(0, 0)';
+    }, 250);
 }
 
 function startSlideshow() {
@@ -255,18 +351,57 @@ function createSlideshowContainer() {
     const overlay = document.getElementById('slideshow-overlay');
     overlay.innerHTML = '';
     overlay.style.display = 'flex';
-    overlay.style.flexDirection = 'column';
+    overlay.style.flexDirection = 'row';
     overlay.style.justifyContent = 'center';
     overlay.style.alignItems = 'center';
+    overlay.style.gap = '40px';
+    
+    // Create main content wrapper
+    const contentWrapper = document.createElement('div');
+    contentWrapper.style.display = 'flex';
+    contentWrapper.style.flexDirection = 'column';
+    contentWrapper.style.justifyContent = 'center';
+    contentWrapper.style.alignItems = 'center';
+    contentWrapper.style.flex = '1';
     
     // Create slideshow image element
     const slideshowImg = document.createElement('img');
     slideshowImg.id = 'slideshow-img';
-    slideshowImg.style.maxWidth = '90%';
-    slideshowImg.style.maxHeight = '80%';
+    slideshowImg.style.maxWidth = '70vw';
+    slideshowImg.style.maxHeight = '80vh';
     slideshowImg.style.objectFit = 'contain';
-    slideshowImg.style.animation = 'fadeInOut 4s ease-in-out infinite';
-    overlay.appendChild(slideshowImg);
+    slideshowImg.style.animation = 'fadeInOut 4s ease-in-out infinite, float 4s ease-in-out infinite';
+    contentWrapper.appendChild(slideshowImg);
+    
+    // Create emoji button on the right
+    const emojiBtn = document.createElement('button');
+    emojiBtn.id = 'slideshow-emoji-btn';
+    emojiBtn.textContent = '❤️';
+    emojiBtn.style.padding = '30px 40px';
+    emojiBtn.style.fontSize = '2rem';
+    emojiBtn.style.borderRadius = '50%';
+    emojiBtn.style.border = 'none';
+    emojiBtn.style.backgroundColor = '#ff69b4';
+    emojiBtn.style.color = 'white';
+    emojiBtn.style.cursor = 'pointer';
+    emojiBtn.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.3)';
+    emojiBtn.style.transition = 'transform 0.2s ease';
+    emojiBtn.style.width = '120px';
+    emojiBtn.style.height = '120px';
+    emojiBtn.style.display = 'flex';
+    emojiBtn.style.alignItems = 'center';
+    emojiBtn.style.justifyContent = 'center';
+    
+    emojiBtn.addEventListener('click', createExplosion);
+    emojiBtn.addEventListener('mouseover', () => {
+        emojiBtn.style.transform = 'scale(1.1)';
+    });
+    emojiBtn.addEventListener('mouseout', () => {
+        emojiBtn.style.transform = 'scale(1)';
+    });
+    
+    overlay.appendChild(contentWrapper);
+    overlay.appendChild(emojiBtn);
     
     // Create audio element
     const audio = document.createElement('audio');
@@ -287,12 +422,55 @@ function createSlideshowContainer() {
             }
             
             let currentImageIndex = 0;
+            let previousImageWidth = 0;
+            let previousImageHeight = 0;
+            
             slideshowImg.src = images[currentImageIndex];
+            
+            // Store initial image dimensions
+            slideshowImg.onload = () => {
+                previousImageWidth = slideshowImg.offsetWidth;
+                previousImageHeight = slideshowImg.offsetHeight;
+            };
             
             // Change image every 4 seconds
             setInterval(() => {
+                const prevWidth = previousImageWidth;
+                const prevHeight = previousImageHeight;
+                
                 currentImageIndex = (currentImageIndex + 1) % images.length;
                 slideshowImg.src = images[currentImageIndex];
+                
+                // After image loads, check if it's smaller and bump particles
+                slideshowImg.onload = () => {
+                    const newWidth = slideshowImg.offsetWidth;
+                    const newHeight = slideshowImg.offsetHeight;
+                    
+                    // If previous image was bigger, bump particles away
+                    if (prevWidth > newWidth || prevHeight > newHeight) {
+                        const imageBounds = slideshowImg.getBoundingClientRect();
+                        const imageCenterX = (imageBounds.left + imageBounds.right) / 2;
+                        const imageCenterY = (imageBounds.top + imageBounds.bottom) / 2;
+                        
+                        particles.forEach(p => {
+                            if (!p.resting) {
+                                const dx = p.x - imageCenterX;
+                                const dy = p.y - imageCenterY;
+                                const distance = Math.sqrt(dx * dx + dy * dy);
+                                
+                                if (distance > 0) {
+                                    const bumpStrength = 60;
+                                    const angle = Math.atan2(dy, dx);
+                                    p.vx += Math.cos(angle) * bumpStrength;
+                                    p.vy += Math.sin(angle) * bumpStrength;
+                                }
+                            }
+                        });
+                    }
+                    
+                    previousImageWidth = newWidth;
+                    previousImageHeight = newHeight;
+                };
             }, 4000);
         })
         .catch(error => {
